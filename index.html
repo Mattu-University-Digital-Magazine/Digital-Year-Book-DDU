@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Digital Year Book</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f2f4f8;
+    }
+
+    header {
+      background: #2b2d42;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #search {
+      width: 80%;
+      padding: 10px;
+      margin: 20px auto;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .card {
+      background: white;
+      width: 250px;
+      margin: 10px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 10px;
+    }
+
+    .name {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .dept {
+      color: gray;
+      font-size: 14px;
+    }
+
+    .quote {
+      font-style: italic;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎓 Digital Year Book</h1>
+</header>
+
+<input type="text" id="search" placeholder="Search student name" />
+
+<div class="container" id="students"></div>
+
+<script>
+const sheetURL = "https://docs.google.com/spreadsheets/d/1MBRSQ5VSfQGGFyLbMwFdFZp08TbwHlWY7cd12plYCRs/edit?usp=drivesdk";
+
+let allStudents = [];
+
+fetch(sheetURL)
+.then(res => res.text())
+.then(data => {
+
+    let rows = data.trim().split("\n").slice(1);
+
+    rows.forEach(row => {
+        let cols = row.split(",");
+
+        let student = {
+            name: cols[1],
+            gender: cols[2],
+            phone: cols[3],
+            dept: cols[4],
+            quote: cols[5],
+            photo: cols[6] || ""
+        };
+
+        allStudents.push(student);
+    });
+
+    displayStudents(allStudents);
+});
+
+function displayStudents(list) {
+    let output = "";
+
+    list.forEach(s => {
+        output += `
+        <div class="card">
+            <img src="${s.photo}" onerror="this.src='https://via.placeholder.com/250'">
+            <div class="card-content">
+                <div class="name">${s.name}</div>
+                <div class="dept">${s.dept}</div>
+                <p class="quote">"${s.quote}"</p>
+            </div>
+        </div>
+        `;
+    });
+
+    document.getElementById("students").innerHTML = output;
+}
+
+document.getElementById("search").addEventListener("input", function(e) {
+    let value = e.target.value.toLowerCase();
+
+    let filtered = allStudents.filter(s =>
+        s.name.toLowerCase().includes(value)
+    );
+
+    displayStudents(filtered);
+});
+</script>
+
+</body>
+  </html>
